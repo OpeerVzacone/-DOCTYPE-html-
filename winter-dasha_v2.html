@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Зима · Даша</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+min-height: 100vh;
+font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+background: linear-gradient(180deg, #0b1a33 0%, #1b3a5c 45%, #6e9bc4 100%);
+color: #eaf4ff;
+overflow: hidden;
+display: flex;
+align-items: center;
+justify-content: center;
+text-align: center;
+}
+
+/* мягкое сияние на фоне */
+body::before {
+content: '';
+position: fixed;
+top: -20%;
+left: 50%;
+width: 80vmax;
+height: 80vmax;
+transform: translateX(-50%);
+background: radial-gradient(circle, rgba(160,210,255,.25) 0%, transparent 65%);
+pointer-events: none;
+}
+
+canvas#snow {
+position: fixed;
+inset: 0;
+z-index: 1;
+pointer-events: none;
+}
+
+.card {
+position: relative;
+z-index: 2;
+padding: 48px 56px;
+border-radius: 28px;
+background: rgba(255,255,255,.07);
+border: 1px solid rgba(255,255,255,.18);
+backdrop-filter: blur(12px);
+box-shadow: 0 20px 60px rgba(0,20,50,.45), inset 0 1px 0 rgba(255,255,255,.25);
+animation: rise .9s ease-out both;
+}
+
+@keyframes rise {
+from { opacity: 0; transform: translateY(24px); }
+to   { opacity: 1; transform: translateY(0); }
+}
+
+.flake-icon { font-size: 34px; letter-spacing: .3em; opacity: .85; }
+
+h1 {
+margin-top: 14px;
+font-size: clamp(42px, 9vw, 88px);
+font-weight: 300;
+letter-spacing: .04em;
+background: linear-gradient(180deg, #ffffff, #a8d4ff);
+-webkit-background-clip: text;
+background-clip: text;
+color: transparent;
+}
+
+.subtitle {
+margin-top: .8rem;
+font-size: clamp(.95rem, 2.6vw, 1.15rem);
+letter-spacing: .22em;
+text-transform: uppercase;
+color: rgba(234,244,255,.7);
+}
+
+.divider {
+margin: 28px auto;
+width: min(160px, 40vw);
+height: 2px;
+background: linear-gradient(90deg, transparent, rgba(168,212,255,.9), transparent);
+}
+
+.quote {
+font-size: clamp(16px, 2.4vw, 19px);
+font-style: italic;
+color: #cfe6ff;
+line-height: 1.6;
+max-width: 34ch;
+margin: 0 auto;
+}
+</style>
+</head>
+<body>
+
+<canvas id="snow"></canvas>
+
+<div class="card">
+<div class="flake-icon">❄ ❅ ❆</div>
+<h1>Даша</h1>
+<p class="subtitle">Зимняя сказка</p>
+<div class="divider"></div>
+<p class="quote">«Пусть эта зима подарит тебе самое тёплое чудо»</p>
+</div>
+
+<script>
+const canvas = document.getElementById('snow');
+const ctx = canvas.getContext('2d');
+let W, H;
+
+function resize() {
+W = canvas.width = window.innerWidth;
+H = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+const flakes = [];
+for (let i = 0; i < 120; i++) {
+flakes.push({
+x: Math.random() * W,
+y: Math.random() * H,
+r: Math.random() * 3 + 1,
+speed: Math.random() * .8 + .3,
+driftPhase: Math.random() * Math.PI * 2
+});
+}
+
+function draw() {
+ctx.clearRect(0, 0, W, H);
+ctx.fillStyle = 'rgba(255,255,255,.85)';
+ctx.beginPath();
+for (const f of flakes) {
+f.y += f.speed;
+f.driftPhase += .01;
+f.x += Math.sin(f.driftPhase) * .5;
+if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+if (f.x > W + 5) f.x = -5;
+if (f.x < -5) f.x = W + 5;
+ctx.moveTo(f.x + f.r, f.y);
+ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+}
+ctx.fill();
+requestAnimationFrame(draw);
+}
+draw();
+</script>
+
+</body>
+</html>
